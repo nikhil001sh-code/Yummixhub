@@ -1,0 +1,27 @@
+body {
+  background-color: #FFF9F2;
+  color: #1E1E1E;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #FFF9F2; }
+::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #C62828; }
+
+/* Animations */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0.85; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in { animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes fadeUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-fade-up { animation: fadeUp 0.28s ease-out forwards; }
+
+.brand-shadow { box-shadow: 0 12px 30px -10px rgba(198, 40, 40, 0.25); }
+.card-shadow { box-shadow: 0 6px 24px -8px rgba(30, 30, 30, 0.08); }

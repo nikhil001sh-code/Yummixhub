@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yummix HuB — Premium Fast Food Storefront & Admin SaaS Demo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Hidden Reusable Logo Upload Input (accessible from Admin & shortcut) -->
+  <input id="globalLogoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+
+  <!-- ===================================================================== -->
+  <!-- TOP DEMO SWITCHER BAR (ALWAYS VISIBLE)                                -->
+  <!-- ===================================================================== -->
+  <div class="bg-[#1E1E1E] text-white text-xs sticky top-0 z-50 border-b border-white/10 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Live Store Status + Active Orders Badge -->
+      <div class="flex items-center gap-2.5">
+        <span id="topBarStoreStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          STORE OPEN
+        </span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-brand-yellow">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+          <span id="topBarActiveOrders">2</span> Active Orders
+        </span>
+      </div>
+
+      <!-- View Switcher Pill -->
+      <div class="flex items-center bg-white/10 p-1 rounded-full">
+        <button id="switchCustomerBtn" onclick="switchView('customer')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 bg-brand-red text-white shadow">
+          <i class="fa-solid fa-store"></i>
+          <span>Customer Storefront</span>
+        </button>
+        <button id="switchAdminBtn" onclick="switchView('admin')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 text-white/80 hover:text-white">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Admin Dashboard</span>
+        </button>
+      </div>
+
+      <!-- Quick GPS Simulator -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="useRealLocation()" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/20 text-white/80 hover:bg-white/10"><i class="fa-solid fa-crosshairs mr-1"></i>My GPS</button>
+        <button id="simInsideBtn" onclick="setSimulatedLocation(true)"
+          class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all border-emerald-400 bg-emerald-500/20 text-emerald-300">
+          <i class="fa-solid fa-location-dot mr-1"></i>In <span class="js-radius-label">1</span>km
+        </button>
+        <button id="simOutsideBtn" onclick="setSimulatedLocation(false)"
+          class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all border-white/20 text-white/70 hover:bg-white/10">
+          <i class="fa-solid fa-ban mr-1"></i>Out <span class="js-radius-label">1</span>km
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CUSTOMER STOREFRONT                                           -->
+  <!-- ===================================================================== -->
+  <div id="customerView" class="min-h-screen flex flex-col">
+    <span id="top"></span>
+
+    <!-- Main Sticky Navbar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-orange-100 sticky top-[46px] sm:top-[48px] z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <!-- Logo + Brand Name -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+          <div class="js-brand-logo w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full overflow-hidden shadow-md"></div>
+          <div>
+            <h1 class="font-display font-extrabold text-lg sm:text-xl text-brand-red leading-tight">
+              Yummix <span class="text-brand-charcoal">HuB</span>
+            </h1>
+            <p class="text-[10px] sm:text-[11px] text-brand-muted font-semibold leading-none">
+              Har Sip Da Nall Bite Lagaye Yummy
+            </p>
+          </div>
+        </div>
+
+        <!-- Section links -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-bold text-brand-charcoal">
+          <button onclick="scrollToSection('top')" class="px-3 py-1.5 rounded-full hover:bg-brand-cream hover:text-brand-red">Home</button>
+          <button onclick="scrollToSection('menuSection')" class="px-3 py-1.5 rounded-full hover:bg-brand-cream hover:text-brand-red">Menu</button>
+          <button onclick="scrollToSection('addressSection')" class="px-3 py-1.5 rounded-full hover:bg-brand-cream hover:text-brand-red">Address</button>
+          <button onclick="scrollToSection('contactSection')" class="px-3 py-1.5 rounded-full hover:bg-brand-cream hover:text-brand-red">Contact</button>
+        </nav>
+
+        <!-- Center Geofence Status Badge (Desktop) -->
+        <div id="navbarLocationBadge" class="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer hover:opacity-90" onclick="setSimulatedLocation(!state.isInsideZone)" title="Click to toggle simulated GPS">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Inside <span class="js-radius-label">1</span> km Zone</span>
+        </div>
+
+        <!-- Right Actions: Track Order + Cart -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openTrackOrderModal()"
+            class="relative flex items-center gap-1.5 bg-brand-cream hover:bg-orange-100 text-brand-charcoal border border-orange-200 px-3 sm:px-4 py-2 rounded-full font-bold text-xs sm:text-sm transition-all">
+            <i class="fa-solid fa-route text-brand-red"></i>
+            <span class="hidden sm:inline">Track Order</span>
+            <span id="trackActiveDot" class="w-2 h-2 rounded-full bg-brand-red animate-pulse"></span>
+          </button>
+
+          <button onclick="openCartDrawer()"
+            class="flex items-center gap-2 bg-brand-red hover:bg-brand-redDark text-white px-3.5 sm:px-4 py-2 rounded-full font-bold text-xs sm:text-sm transition-all brand-shadow active:scale-95">
+            <div class="relative">
+              <i class="fa-solid fa-bag-shopping text-sm"></i>
+              <span id="cartCountBadge" class="absolute -top-2 -right-2 bg-brand-yellow text-brand-charcoal text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </div>
+            <span class="hidden sm:inline">Cart</span>
+            <span class="h-4 w-px bg-white/25 hidden sm:inline"></span>
+            <span id="cartTotalNavbar" class="font-extrabold">₹0</span>
+          </button>
+        </div>
+      </div>
+      <nav class="md:hidden flex items-center gap-1 px-3 pb-2 overflow-x-auto text-xs font-bold text-brand-charcoal">
+        <button onclick="scrollToSection('top')" class="px-3 py-1.5 rounded-full bg-brand-cream">Home</button>
+        <button onclick="scrollToSection('menuSection')" class="px-3 py-1.5 rounded-full bg-brand-cream">Menu</button>
+        <button onclick="scrollToSection('addressSection')" class="px-3 py-1.5 rounded-full bg-brand-cream">Address</button>
+        <button onclick="scrollToSection('contactSection')" class="px-3 py-1.5 rounded-full bg-brand-cream">Contact</button>
+      </nav>
+    </header>
+
+    <!-- STORE CLOSED BANNER (Shown when Admin toggles Store to CLOSED) -->
+    <div id="storeClosedBanner" class="hidden bg-brand-red text-white border-b-2 border-brand-yellow">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-brand-yellow text-brand-charcoal flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-store-slash text-sm"></i>
+          </span>
+          <p class="text-xs sm:text-sm font-bold">
+            Sorry, Yummix HuB is currently closed! You can browse the menu and check back soon.
+          </p>
+        </div>
+        <span class="text-[11px] font-bold bg-white/15 px-3 py-1 rounded-full">Checkout Disabled</span>
+      </div>
+    </div>
+
+    <!-- 1 KM GEOFENCE ALERT BANNER (Shown when Outside Radius) -->
+    <div id="geofenceWarningBanner" class="hidden bg-amber-50 border-b border-amber-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+        <div class="flex items-center gap-3 text-amber-950">
+          <span class="w-7 h-7 rounded-full bg-brand-yellow flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-triangle-exclamation text-brand-charcoal text-xs"></i>
+          </span>
+          <p class="text-xs sm:text-sm font-semibold">
+            You are outside our <span class="js-radius-label">1</span> km delivery zone! You can still browse our menu or visit our cart.
+          </p>
+        </div>
+        <button onclick="setSimulatedLocation(true)" class="text-xs font-extrabold text-brand-red hover:underline whitespace-nowrap">
+          Simulate Inside Zone →
+        </button>
+      </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-white via-[#FFF9F2] to-amber-50/70 border-b border-orange-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-yellow/30 text-brand-charcoal text-xs font-extrabold">
+              <i class="fa-solid fa-fire text-brand-red"></i>
+              Delivered Hot within <span class="js-radius-label">1</span> KM
+            </span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-brand-charcoal leading-[1.1] tracking-tight">
+            Taste the world, <br />
+            <span class="text-brand-red">experience the luxury,</span><br />
+            savor the extraordinary.
+          </h2>
+
+          <p class="text-brand-muted text-sm sm:text-base max-w-xl leading-relaxed">
+            Gourmet burgers, sizzling peri-peri momos, crispy fries, and ultra-thick shakes crafted fresh at <strong>Yummix HuB</strong>. Apply code <span class="font-bold text-brand-red bg-red-50 px-1.5 py-0.5 rounded">YUMMIX10</span> for 10% off your order!
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#menuSection"
+              class="inline-flex items-center gap-2 bg-brand-red hover:bg-brand-redDark text-white font-bold px-6 py-3.5 rounded-full transition-all brand-shadow active:scale-95">
+              <span>Order Now</span>
+              <i class="fa-solid fa-arrow-down text-xs"></i>
+            </a>
+            <button onclick="openTrackOrderModal()"
+              class="inline-flex items-center gap-2 bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold px-6 py-3.5 rounded-full transition-all active:scale-95">
+              <i class="fa-solid fa-route"></i>
+              <span>Track Order</span>
+            </button>
+          </div>
+
+          <!-- Highlights -->
+          <div class="grid grid-cols-3 gap-4 pt-4 max-w-md border-t border-orange-200/60">
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-charcoal">15 Min</p>
+              <p class="text-[11px] text-brand-muted font-semibold">Fresh Prep</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-charcoal">4.9 <i class="fa-solid fa-star text-brand-yellow text-xs"></i></p>
+              <p class="text-[11px] text-brand-muted font-semibold">Local Favorite</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-lg text-brand-charcoal">100%</p>
+              <p class="text-[11px] text-brand-muted font-semibold">Hygiene First</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual Showcase with Brand Emblem -->
+        <div class="lg:col-span-5 relative animate-fade-up">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-orange-100 card-shadow relative">
+            <div class="js-brand-logo absolute -top-6 -left-5 w-16 h-16 sm:w-20 sm:h-20 rounded-full shadow-xl border-2 border-white z-10 overflow-hidden bg-brand-red"></div>
+            <div class="absolute -top-3 -right-2 bg-brand-yellow text-brand-charcoal font-extrabold text-xs px-3.5 py-1.5 rounded-full shadow-md rotate-3 z-10">
+              SAVE ₹61 • COMBO
+            </div>
+            <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-slate-100 mb-4 relative">
+              <img
+                src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/800x600/C62828/FFC107?text=Yummix+Combo'"
+                alt="Yummix Signature Combo"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Yummix Signature Combo</h3>
+                <p class="text-xs text-brand-muted mt-0.5">Maharaja Burger + Cheese Fries + Cold Coffee</p>
+              </div>
+              <button onclick="quickAddCombo()"
+                class="bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs px-4 py-2.5 rounded-full shrink-0 transition-all active:scale-95">
+                + Add ₹299
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED FOOD CARDS -->
+    <section id="featuredSection" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 w-full">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Fresh picks</span>
+      <h2 class="font-display font-extrabold text-2xl text-brand-charcoal mb-4">Featured from the cart</h2>
+      <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- MENU & COMBOS SECTION -->
+    <section id="menuSection" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 w-full flex-1">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-brand-red">Freshly Crafted</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal mt-0.5">Combos & Full Menu</h2>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- FIND US -->
+    <section id="findUsSection" class="bg-white border-t border-orange-100 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid gap-5 md:grid-cols-3">
+        <div id="addressSection" class="scroll-mt-32 rounded-2xl bg-brand-cream border border-orange-100 p-5">
+          <h3 class="font-display font-extrabold text-lg mb-2"><i class="fa-solid fa-location-dot text-brand-red mr-2"></i>Address</h3>
+          <p id="shopAddressText" class="text-sm text-brand-muted"></p>
+          <a id="shopMapLink" href="#" target="_blank" rel="noopener" class="hidden inline-block mt-3 text-sm font-bold text-brand-red">Open in Google Maps</a>
+        </div>
+        <div class="rounded-2xl bg-brand-cream border border-orange-100 p-5">
+          <h3 class="font-display font-extrabold text-lg mb-2"><i class="fa-regular fa-clock text-brand-red mr-2"></i>Opening hours</h3>
+          <p id="shopHoursText" class="text-sm text-brand-muted"></p>
+          <p class="text-xs text-brand-muted mt-3">Online delivery within <span class="js-radius-label font-bold">1</span> km of the cart.</p>
+        </div>
+        <div id="contactSection" class="scroll-mt-32 rounded-2xl bg-brand-cream border border-orange-100 p-5">
+          <h3 class="font-display font-extrabold text-lg mb-2"><i class="fa-solid fa-phone text-brand-red mr-2"></i>Contact</h3>
+          <p id="shopPhoneText" class="text-sm text-brand-muted"></p>
+          <a href="https://www.instagram.com/yummix_hub" target="_blank" rel="noopener" class="inline-block mt-3 text-sm font-bold text-brand-red"><i class="fa-brands fa-instagram mr-1"></i>@yummix_hub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-orange-100 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div class="flex items-center gap-3">
+          <div class="js-brand-logo w-10 h-10 rounded-full overflow-hidden shrink-0"></div>
+          <div>
+            <p class="font-display font-extrabold text-sm text-brand-charcoal">Yummix HuB</p>
+            <p class="text-xs text-brand-muted">Har Sip Da Nall Bite Lagaye Yummy</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400">
+          Interactive Storefront & Admin Demo • Delivery Zone: <span class="font-bold text-brand-charcoal js-radius-label">1</span> km • Bathinda, Punjab
+        </p>
+      </div>
+    </footer>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: ADMIN DASHBOARD                                               -->
+  <!-- ===================================================================== -->
+  <div id="adminView" class="hidden min-h-screen bg-[#F8FAFC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- Admin Header with Store Open/Close Toggle -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="js-brand-logo w-12 h-12 rounded-full overflow-hidden shrink-0 shadow-sm"></div>
+          <div>
+            <h1 class="font-display font-extrabold text-xl text-brand-charcoal">Yummix HuB — Owner Dashboard</h1>
+            <p class="text-xs text-brand-muted">Manage live orders, combos, menu prices, coupons & store status</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Store Open / Close Live Switch -->
+          <div class="flex items-center gap-2.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50">
+            <span class="text-xs font-bold text-slate-700">Store Status:</span>
+            <button id="adminStoreToggleBtn" onclick="toggleStoreOpen()"
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold transition-all bg-emerald-600 text-white">
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span>OPEN</span>
+            </button>
+          </div>
+
+          <!-- Lock / Logout Admin Button -->
+          <button onclick="logoutAdmin()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-brand-red text-brand-red hover:text-white text-xs font-bold transition-all">
+            <i class="fa-solid fa-lock"></i>
+            <span>Lock / Logout</span>
+          </button>
+
+          <!-- Admin Tabs -->
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto">
+            <button onclick="switchAdminTab('overview')" data-admin-tab="overview"
+              class="admin-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition-all bg-white text-brand-red shadow-sm whitespace-nowrap">
+              <i class="fa-solid fa-chart-pie mr-1"></i>Overview
+            </button>
+            <button onclick="switchAdminTab('orders')" data-admin-tab="orders"
+              class="admin-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-brand-charcoal whitespace-nowrap">
+              <i class="fa-solid fa-receipt mr-1"></i>Live Orders
+            </button>
+            <button onclick="switchAdminTab('menu')" data-admin-tab="menu"
+              class="admin-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-brand-charcoal whitespace-nowrap">
+              <i class="fa-solid fa-utensils mr-1"></i>Menu & Combos
+            </button>
+            <button onclick="switchAdminTab('settings')" data-admin-tab="settings"
+              class="admin-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-brand-charcoal whitespace-nowrap">
+              <i class="fa-solid fa-sliders mr-1"></i>Settings & Branding
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">Today's Revenue</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-brand-yellowDark flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+          </div>
+          <p id="statRevenue" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal">₹0</p>
+          <p class="text-[11px] text-slate-400 font-medium mt-1">Excl. cancelled orders</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">Total Orders</span>
+            <span class="w-8 h-8 rounded-xl bg-red-50 text-brand-red flex items-center justify-center"><i class="fa-solid fa-bag-shopping"></i></span>
+          </div>
+          <p id="statTotalOrders" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal">0</p>
+          <p class="text-[11px] text-emerald-600 font-semibold mt-1">Live synced</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">Active / Preparing</span>
+            <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-fire-burner"></i></span>
+          </div>
+          <p id="statActiveOrders" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal">0</p>
+          <p class="text-[11px] text-slate-400 font-medium mt-1">In progress right now</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500">Out of Stock Items</span>
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-ban"></i></span>
+          </div>
+          <p id="statOutOfStock" class="font-display font-extrabold text-2xl sm:text-3xl text-brand-charcoal">0</p>
+          <p id="statTotalItemsSub" class="text-[11px] text-slate-400 font-medium mt-1">of 0 total menu items</p>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 1: OVERVIEW -->
+      <div id="adminTabOverview" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Recent Live Orders Snapshot -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-display font-extrabold text-base text-brand-charcoal">Recent Live Orders</h2>
+            <button onclick="switchAdminTab('orders')" class="text-xs font-bold text-brand-red hover:underline">Manage All →</button>
+          </div>
+          <div id="overviewOrdersList" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Domino's-Style Retention Preview -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 card-shadow p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display font-extrabold text-base text-brand-charcoal">Re-engagement Alerts</h2>
+              <p class="text-xs text-brand-muted">Domino's-style inactive customer reminders</p>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+            </span>
+          </div>
+          <div class="space-y-3" id="inactiveCustomersList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 2: LIVE ORDERS MANAGER -->
+      <div id="adminTabOrders" class="hidden bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-extrabold text-lg text-brand-charcoal">Live Orders Manager</h2>
+            <p class="text-xs text-brand-muted">Status updates & cancellations sync INSTANTLY to the Customer's Track Order screen.</p>
+          </div>
+        </div>
+        <div id="adminOrdersFullList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- ADMIN TAB 3: MENU & COMBO BUILDER -->
+      <div id="adminTabMenu" class="hidden space-y-6">
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="openAddItemModal()"
+            class="bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm px-5 py-3 rounded-xl brand-shadow flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-plus"></i> Add New Item
+          </button>
+          <button onclick="openComboBuilderModal()"
+            class="bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold text-sm px-5 py-3 rounded-xl shadow-sm flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-layer-group"></i> Create Combo Deal
+          </button>
+        </div>
+
+        <!-- Menu Items Table -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th class="px-5 py-3.5">Item</th>
+                  <th class="px-5 py-3.5">Category</th>
+                  <th class="px-5 py-3.5">Price (₹)</th>
+                  <th class="px-5 py-3.5">Availability</th>
+                  <th class="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminMenuTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 4: SETTINGS, LOGO UPLOAD, PASSWORD, COUPONS & RADIUS -->
+      <div id="adminTabSettings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Brand Logo Upload Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
+          <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Brand Logo (Upload Exact Screenshot)</h3>
+          <div class="flex items-center gap-4">
+            <div class="js-brand-logo w-20 h-20 rounded-full overflow-hidden shrink-0 border-2 border-brand-yellow shadow-md"></div>
+            <div class="space-y-2">
+              <p class="text-xs text-brand-muted">Upload your cropped Yummix HuB profile picture to replace the custom SVG emblem everywhere live (saved in localStorage).</p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="triggerLogoUpload()" class="bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs px-4 py-2 rounded-lg">
+                  <i class="fa-solid fa-upload mr-1.5"></i>Upload Real Logo
+                </button>
+                <button onclick="resetLogoToSvg()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2 rounded-lg">
+                  Use Default SVG
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Admin Password Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Change Admin Password</h3>
+            <p class="text-xs text-brand-muted">Update your dashboard login password (stored locally in localStorage).</p>
+          </div>
+          <form onsubmit="handleChangePassword(event)" class="space-y-2.5">
+            <input id="curAdminPass" type="password" required placeholder="Current Password"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="newAdminPass" type="password" required minlength="4" placeholder="New Password"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+              <input id="confirmAdminPass" type="password" required minlength="4" placeholder="Confirm New Password"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+            </div>
+            <p id="changePassMsg" class="hidden text-xs font-bold"></p>
+            <button type="submit" class="bg-brand-charcoal hover:bg-brand-red text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors">
+              <i class="fa-solid fa-key mr-1.5"></i>Update Password
+            </button>
+          </form>
+        </div>
+
+        <!-- Shop Details Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-3">
+          <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Shop Details &amp; Cart Location</h3>
+          <p class="text-xs text-brand-muted">Shown on the storefront. The latitude/longitude is the centre of the delivery radius.</p>
+          <form onsubmit="saveShopDetails(event)" class="space-y-2">
+            <input id="shopAddress" type="text" placeholder="Cart address / landmark" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input id="shopHours" type="text" placeholder="Opening hours" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input id="shopPhone" type="text" placeholder="Contact phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <div class="flex gap-2"><input id="shopLat" type="text" inputmode="decimal" placeholder="Latitude" class="w-1/2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /><input id="shopLng" type="text" inputmode="decimal" placeholder="Longitude" class="w-1/2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+            <div class="flex flex-wrap gap-2"><button type="submit" class="bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm px-5 py-2.5 rounded-xl">Save details</button><button type="button" onclick="fillShopLocation()" class="bg-brand-yellow text-brand-charcoal font-bold text-sm px-4 py-2.5 rounded-xl"><i class="fa-solid fa-crosshairs mr-1"></i>Use my current location</button></div>
+          </form>
+        </div>
+
+        <!-- Geofence Radius Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
+          <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Delivery Geofence Radius</h3>
+          <p class="text-xs text-brand-muted">Restrict online ordering to customers inside this radius from your cart (Bathinda, Punjab).</p>
+          <div class="flex items-center gap-3">
+            <input id="radiusInput" type="number" step="0.5" min="0.5" max="15" value="1"
+              class="w-28 px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:border-brand-red" />
+            <button onclick="updateDeliveryRadius()" class="bg-brand-red hover:bg-brand-redDark text-white font-bold text-sm px-5 py-2.5 rounded-xl">
+              Save Radius
+            </button>
+          </div>
+        </div>
+
+        <!-- Coupon Manager Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
+          <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Coupon / Promo Codes</h3>
+          <form onsubmit="handleAddCoupon(event)" class="flex flex-wrap gap-2">
+            <input id="newCouponCode" type="text" required placeholder="CODE (e.g. SAVE20)"
+              class="flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold uppercase focus:outline-none focus:border-brand-red" />
+            <input id="newCouponPercent" type="number" required min="1" max="80" placeholder="% Off"
+              class="w-20 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-brand-red" />
+            <button type="submit" class="bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold text-xs px-4 py-2 rounded-xl">
+              + Add
+            </button>
+          </form>
+          <div id="adminCouponsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Reset Demo Data Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Reset Demo Data</h3>
+            <p class="text-xs text-brand-muted mt-1">Clear all localStorage changes and restore default menu items, combos, orders, and logo.</p>
+          </div>
+          <button onclick="resetDemoData()" class="self-start bg-slate-900 hover:bg-brand-red text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors">
+            <i class="fa-solid fa-rotate-left mr-1.5"></i>Reset Everything to Default
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OUT CART & CHECKOUT DRAWER                                      -->
+  <!-- ===================================================================== -->
+  <div id="cartDrawerBackdrop" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-black/50 z-50"></div>
+  <aside id="cartDrawer" class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl flex flex-col animate-slide-in">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-brand-cream">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bag-shopping text-brand-red text-lg"></i>
+        <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Your Cart</h3>
+      </div>
+      <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div id="emptyCartMessage" class="text-center py-12 space-y-2">
+        <div class="w-16 h-16 rounded-full bg-orange-50 text-brand-red flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-burger"></i></div>
+        <p class="font-display font-bold text-brand-charcoal">Your cart is empty</p>
+        <p class="text-xs text-brand-muted">Add yummy burgers, momos, shakes or combos!</p>
+      </div>
+
+      <div id="cartItemsList" class="space-y-3"></div>
+
+      <div id="cartCheckoutSection" class="hidden space-y-4">
+        <!-- Coupon Input -->
+        <div class="space-y-2">
+          <div class="flex gap-2">
+            <input id="couponInput" type="text" placeholder="Promo code (e.g. YUMMIX10)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold uppercase focus:outline-none focus:border-brand-red" />
+            <button type="button" onclick="applyCoupon()"
+              class="bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold text-xs px-4 py-2.5 rounded-xl transition-colors">
+              Apply
+            </button>
+          </div>
+          <div id="appliedCouponBadge" class="hidden items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl">
+            <span id="appliedCouponText"></span>
+            <button type="button" onclick="removeCoupon()" class="text-emerald-700 hover:text-brand-red text-[11px] underline">Remove</button>
+          </div>
+        </div>
+
+        <!-- Bill Breakdown -->
+        <div class="bg-brand-cream border border-orange-100 rounded-2xl p-4 space-y-2 text-xs">
+          <div class="flex justify-between text-slate-600 font-medium">
+            <span>Item Total</span>
+            <span id="billSubtotal" class="font-bold text-brand-charcoal">₹0</span>
+          </div>
+          <div id="billDiscountRow" class="hidden flex justify-between text-emerald-700 font-bold">
+            <span>Coupon Discount</span>
+            <span id="billDiscount">-₹0</span>
+          </div>
+          <div class="flex justify-between text-slate-600 font-medium">
+            <span>Taxes & Charges (5%)</span>
+            <span id="billTax" class="font-bold text-brand-charcoal">₹0</span>
+          </div>
+          <div class="pt-2 border-t border-orange-200/70 flex justify-between text-sm font-extrabold text-brand-charcoal">
+            <span>To Pay (Auto-Fetched MRP)</span>
+            <span id="billFinalTotal" class="text-brand-red font-display text-base">₹0</span>
+          </div>
+        </div>
+
+        <!-- Checkout Lock Notice (Store Closed / Geofence) -->
+        <div id="checkoutLockMessage" class="hidden bg-red-50 border border-red-200 text-brand-red text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <span id="checkoutLockText">Checkout disabled.</span>
+        </div>
+
+        <!-- Customer Details Form -->
+        <form id="checkoutForm" onsubmit="openPaymentModal(event)" class="space-y-2.5">
+          <input id="custName" type="text" required placeholder="Full Name *"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="custPhone" type="tel" required placeholder="WhatsApp Number *"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+            <input id="custEmail" type="email" required placeholder="Email Address *"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red" />
+          </div>
+          <textarea id="custAddress" rows="2" required placeholder="Delivery Address / Landmark (Bathinda) *"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-brand-red resize-none"></textarea>
+          <button id="payNowBtn" type="submit"
+            class="w-full bg-brand-red hover:bg-brand-redDark disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl brand-shadow transition-all flex items-center justify-center gap-2 text-sm">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Pay Now (Razorpay Demo) <span id="payBtnAmount">₹0</span></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LIVE ORDER TRACKER                                             -->
+  <!-- ===================================================================== -->
+  <div id="trackOrderModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-fade-up">
+      <div class="bg-brand-cream px-5 py-4 border-b border-orange-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="js-brand-logo w-9 h-9 rounded-full overflow-hidden"></div>
+          <div>
+            <h3 class="font-display font-extrabold text-base text-brand-charcoal">Live Order Tracker</h3>
+            <p class="text-[11px] text-brand-muted">Updates instantly from Yummix Kitchen</p>
+          </div>
+        </div>
+        <button onclick="closeTrackOrderModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex gap-2">
+          <input id="trackOrderInput" type="text" placeholder="Enter Order ID (e.g. YMX-1041)"
+            class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold uppercase focus:outline-none focus:border-brand-red" />
+          <button onclick="searchTrackedOrder()" class="bg-brand-red text-white font-bold text-xs px-4 py-2 rounded-xl">Track</button>
+        </div>
+        <div id="trackedOrderContent"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SIMULATED RAZORPAY PAYMENT                                     -->
+  <!-- ===================================================================== -->
+  <div id="paymentModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-fade-up">
+      <div class="bg-[#0B2B5E] text-white p-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="js-brand-logo w-10 h-10 rounded-full overflow-hidden border border-white/30"></div>
+          <div>
+            <p class="font-bold text-sm">Yummix HuB</p>
+            <p class="text-[11px] text-blue-200">Razorpay Demo Checkout</p>
+          </div>
+        </div>
+        <button onclick="closePaymentModal()" class="text-white/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold text-blue-700 uppercase">Auto-Fetched MRP</p>
+            <p id="gatewayAmount" class="font-display font-extrabold text-2xl text-[#0B2B5E]">₹0</p>
+          </div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Verified</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs font-bold text-center">
+          <div class="border-2 border-[#0B2B5E] bg-blue-50 rounded-xl p-2.5 text-[#0B2B5E]"><i class="fa-solid fa-mobile-screen block text-base mb-1"></i>UPI</div>
+          <div class="border border-slate-200 rounded-xl p-2.5 text-slate-600"><i class="fa-regular fa-credit-card block text-base mb-1"></i>Card</div>
+          <div class="border border-slate-200 rounded-xl p-2.5 text-slate-600"><i class="fa-solid fa-wallet block text-base mb-1"></i>Wallet</div>
+        </div>
+        <button onclick="confirmSimulatedPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-lock text-xs"></i> Confirm Payment
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ORDER SUCCESS                                                  -->
+  <!-- ===================================================================== -->
+  <div id="successModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 text-center shadow-2xl animate-fade-up space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-brand-yellow/30 text-brand-charcoal text-xs font-extrabold mb-2">
+          Order #<span id="successOrderId">YMX-1042</span>
+        </span>
+        <h3 class="font-display font-extrabold text-2xl text-brand-charcoal">Thank You for Ordering!</h3>
+        <p class="text-xs text-brand-muted mt-1">Simulated WhatsApp & Email receipt sent with your order summary.</p>
+      </div>
+      <div class="text-left bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1">
+        <p class="font-bold"><i class="fa-brands fa-whatsapp mr-1 text-emerald-600"></i> WhatsApp Confirmation Sent!</p>
+        <p id="whatsappPreviewText" class="text-[11px] text-emerald-800"></p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeSuccessModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-brand-charcoal font-bold py-3 rounded-xl text-sm">Menu</button>
+        <button onclick="trackLatestFromSuccess()" class="flex-1 bg-brand-red hover:bg-brand-redDark text-white font-bold py-3 rounded-xl text-sm">Track My Order</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD NEW ITEM (ADMIN)                                           -->
+  <!-- ===================================================================== -->
+  <div id="addItemModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Add New Menu Item</h3>
+        <button onclick="closeAddItemModal()" class="text-slate-400 hover:text-brand-red"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddMenuItem(event)" class="space-y-3">
+        <input id="newItemName" type="text" required placeholder="Item Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="newItemCategory" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="Burgers">Burgers</option>
+            <option value="Momos">Momos</option>
+            <option value="Shakes">Shakes</option>
+            <option value="Fries & Sides">Fries & Sides</option>
+            <option value="Cold Coffee">Cold Coffee</option>
+            <option value="Combos">Combos</option>
+          </select>
+          <select id="newItemVeg" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="veg">Veg</option>
+            <option value="nonveg">Non-Veg</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="newItemPrice" type="number" required min="1" placeholder="Selling Price (₹) *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="newItemMrp" type="number" min="1" placeholder="Original MRP (Optional)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <label class="block text-xs font-bold text-brand-muted">Photo (upload from phone/gallery)</label>
+        <input id="newItemFile" type="file" accept="image/*" onchange="readResized(this.files[0],700,function(u){pendingItemImg=u;showToast('Photo ready')})" class="w-full text-sm" />
+        <input id="newItemImg" type="url" placeholder="…or Image URL (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <textarea id="newItemDesc" rows="2" placeholder="Short description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm resize-none"></textarea>
+        <button type="submit" class="w-full bg-brand-red hover:bg-brand-redDark text-white font-bold py-3 rounded-xl">Publish to Menu</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CREATE COMBO DEAL (ADMIN)                                      -->
+  <!-- ===================================================================== -->
+  <div id="comboBuilderModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl animate-fade-up space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Create Combo Deal</h3>
+        <button onclick="closeComboBuilderModal()" class="text-slate-400 hover:text-brand-red"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleCreateCombo(event)" class="space-y-3">
+        <input id="comboName" type="text" required placeholder="Combo Name (e.g. Duo Party Box)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <div>
+          <p class="text-xs font-bold text-slate-600 mb-1.5">Pick 2+ Items for this Combo:</p>
+          <div id="comboItemsChecklist" class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1.5"></div>
+        </div>
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+          <span class="text-amber-900">Combined Original Price:</span>
+          <span id="comboOriginalTotal" class="text-brand-charcoal text-sm">₹0</span>
+        </div>
+        <input id="comboPrice" type="number" required min="1" placeholder="Special Discounted Combo Price (₹) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <button type="submit" class="w-full bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold py-3 rounded-xl">Publish Combo to Storefront</button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CANCEL ORDER WITH REASON (ADMIN)                               -->
+  <!-- ===================================================================== -->
+  <div id="cancelOrderModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-fade-up space-y-4">
+      <h3 class="font-display font-extrabold text-lg text-brand-red">Cancel Order <span id="cancelOrderIdLabel"></span></h3>
+      <p class="text-xs text-brand-muted">Select a cancellation reason. The customer will see this instantly in Live Order Tracking.</p>
+      <select id="cancelReasonSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+        <option value="Item out of stock">Item out of stock</option>
+        <option value="Outside 1 km delivery zone">Outside 1 km delivery zone</option>
+        <option value="Customer requested cancellation">Customer requested cancellation</option>
+        <option value="Kitchen temporarily busy">Kitchen temporarily busy</option>
+      </select>
+      <div class="flex gap-2">
+        <button onclick="closeCancelOrderModal()" class="flex-1 bg-slate-100 font-bold text-xs py-2.5 rounded-xl">Keep Order</button>
+        <button onclick="confirmCancelOrder()" class="flex-1 bg-brand-red text-white font-bold text-xs py-2.5 rounded-xl">Cancel Order</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CUSTOMER ORDER CANCELLATION (WITH REASON & REFUND NOTE)        -->
+  <!-- ===================================================================== -->
+  <div id="customerCancelOrderModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-fade-up space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-display font-extrabold text-lg text-brand-red">Cancel Order <span id="custCancelOrderIdLabel"></span>?</h3>
+          <p class="text-xs text-brand-muted mt-0.5">Please tell us why you'd like to cancel this order.</p>
+        </div>
+        <button type="button" onclick="closeCustomerCancelOrderModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <select id="custCancelReasonSelect" onchange="toggleCustCancelOtherInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-brand-red">
+          <option value="Changed my mind">Changed my mind</option>
+          <option value="Ordered by mistake">Ordered by mistake</option>
+          <option value="Taking too long">Taking too long</option>
+          <option value="Forgot to apply coupon">Forgot to apply coupon</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <textarea id="custCancelOtherInput" rows="2" placeholder="Please specify your reason..."
+          class="hidden w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-brand-red resize-none"></textarea>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 font-semibold flex items-start gap-2">
+          <i class="fa-solid fa-circle-info text-brand-yellowDark mt-0.5"></i>
+          <span>If you already paid online, a simulated refund will be initiated automatically within 3–5 business days.</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeCustomerCancelOrderModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-brand-charcoal font-bold text-xs py-3 rounded-xl transition-colors">
+          Keep Order
+        </button>
+        <button type="button" onclick="confirmCustomerCancelOrder()" class="flex-1 bg-brand-red hover:bg-brand-redDark text-white font-bold text-xs py-3 rounded-xl transition-colors brand-shadow">
+          Confirm Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADMIN LOGIN / PASSWORD LOCK                                    -->
+  <!-- ===================================================================== -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-fade-up">
+      <div class="bg-brand-cream px-5 py-4 border-b border-orange-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="js-brand-logo w-10 h-10 rounded-full overflow-hidden border border-brand-yellow"></div>
+          <div>
+            <h3 class="font-display font-extrabold text-base text-brand-charcoal">Admin Login</h3>
+            <p class="text-[11px] text-brand-muted">Yummix HuB Owner Access</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="p-5 space-y-4">
+        <div>
+          <label for="adminLoginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Enter Admin Password</label>
+          <div class="relative">
+            <input id="adminLoginPassword" type="password" required placeholder="Enter password"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-brand-red" />
+            <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Toggle password visibility"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-charcoal p-1">
+              <i id="loginPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
+            </button>
+          </div>
+          <p id="adminLoginError" class="hidden text-xs font-bold text-brand-red mt-1.5">Incorrect password. Try again.</p>
+          <p class="text-[11px] text-slate-400 mt-1.5">Demo password: <span class="font-bold text-slate-600">yummix123</span></p>
+        </div>
+
+        <button type="submit" class="w-full bg-brand-red hover:bg-brand-redDark text-white font-bold py-3 rounded-xl brand-shadow transition-all flex items-center justify-center gap-2 text-sm">
+          <i class="fa-solid fa-unlock"></i>
+          <span>Unlock Dashboard</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
