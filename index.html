@@ -39,12 +39,19 @@
         </span>
       </div>
 
-      <!-- View indicator / back to storefront when in Admin -->
-      <button id="switchCustomerBtn" onclick="switchView('customer')"
-        class="hidden px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 bg-brand-red text-white shadow">
-        <i class="fa-solid fa-store"></i>
-        <span>Back to Storefront</span>
-      </button>
+      <!-- View Switcher Pill -->
+      <div class="flex items-center bg-white/10 p-1 rounded-full">
+        <button id="switchCustomerBtn" onclick="switchView('customer')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 bg-brand-red text-white shadow">
+          <i class="fa-solid fa-store"></i>
+          <span>Customer Storefront</span>
+        </button>
+        <button id="switchAdminBtn" onclick="switchView('admin')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 flex items-center gap-1.5 text-white/80 hover:text-white">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Admin Dashboard</span>
+        </button>
+      </div>
 
       <!-- Quick GPS Simulator -->
       <div class="flex items-center gap-1.5">
@@ -301,16 +308,9 @@
             <p class="text-xs text-brand-muted">Har Sip Da Nall Bite Lagaye Yummy</p>
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <p class="text-xs text-slate-400">
-            Interactive Storefront & Admin Demo • Delivery Zone: <span class="font-bold text-brand-charcoal js-radius-label">1</span> km • Bathinda, Punjab
-          </p>
-          <button id="switchAdminBtn" onclick="switchView('admin')"
-            title="Admin Dashboard" aria-label="Admin Dashboard"
-            class="w-7 h-7 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-brand-red hover:bg-orange-50 border border-transparent hover:border-orange-200 transition-all shrink-0">
-            <i class="fa-solid fa-shield-halved text-[11px]"></i>
-          </button>
-        </div>
+        <p class="text-xs text-slate-400">
+          Interactive Storefront & Admin Demo • Delivery Zone: <span class="font-bold text-brand-charcoal js-radius-label">1</span> km • Bathinda, Punjab
+        </p>
       </div>
     </footer>
   </div>
@@ -485,22 +485,6 @@
 
       <!-- ADMIN TAB 4: SETTINGS, LOGO UPLOAD, PASSWORD, COUPONS & RADIUS -->
       <div id="adminTabSettings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Supabase Connection Status Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-2 lg:col-span-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span id="supabaseStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              <h3 class="font-display font-extrabold text-base text-brand-charcoal">Backend Status</h3>
-            </div>
-            <span id="supabaseStatusBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-              Local Demo Mode
-            </span>
-          </div>
-          <p id="supabaseStatusDesc" class="text-xs text-brand-muted">
-            Add your Supabase Project URL and Anon Key in <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">supabase-config.js</code> and run <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">supabase/schema.sql</code> to enable live sync &amp; single-admin auth.
-          </p>
-        </div>
-
         <!-- Brand Logo Upload Card -->
         <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
           <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Brand Logo (Upload Exact Screenshot)</h3>
@@ -524,7 +508,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 card-shadow p-6 space-y-4">
           <div>
             <h3 class="font-display font-extrabold text-lg text-brand-charcoal">Change Admin Password</h3>
-            <p id="changePassSubtitle" class="text-xs text-brand-muted">Update your dashboard login password (stored locally in localStorage).</p>
+            <p class="text-xs text-brand-muted">Update your dashboard login password (stored locally in localStorage).</p>
           </div>
           <form onsubmit="handleChangePassword(event)" class="space-y-2.5">
             <input id="curAdminPass" type="password" required placeholder="Current Password"
@@ -912,7 +896,7 @@
 
 
   <!-- ===================================================================== -->
-  <!-- MODAL: ADMIN LOGIN / SINGLE-ADMIN SETUP                               -->
+  <!-- MODAL: ADMIN LOGIN / PASSWORD LOCK                                    -->
   <!-- ===================================================================== -->
   <div id="adminLoginModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
     <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-fade-up">
@@ -920,8 +904,8 @@
         <div class="flex items-center gap-3">
           <div class="js-brand-logo w-10 h-10 rounded-full overflow-hidden border border-brand-yellow"></div>
           <div>
-            <h3 id="adminModalTitle" class="font-display font-extrabold text-base text-brand-charcoal">Admin Login</h3>
-            <p id="adminModalSubtitle" class="text-[11px] text-brand-muted">Yummix HuB Owner Access</p>
+            <h3 class="font-display font-extrabold text-base text-brand-charcoal">Admin Login</h3>
+            <p class="text-[11px] text-brand-muted">Yummix HuB Owner Access</p>
           </div>
         </div>
         <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600">
@@ -930,16 +914,8 @@
       </div>
 
       <form onsubmit="handleAdminLogin(event)" class="p-5 space-y-4">
-        <div id="adminModeNotice" class="hidden rounded-xl px-3 py-2 text-[11px] font-semibold"></div>
-
-        <div id="adminEmailField" class="hidden">
-          <label for="adminLoginEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Admin Email</label>
-          <input id="adminLoginEmail" type="email" autocomplete="email" placeholder="owner@yummixhub.com"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-brand-red" />
-        </div>
-
         <div>
-          <label for="adminLoginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <label for="adminLoginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Enter Admin Password</label>
           <div class="relative">
             <input id="adminLoginPassword" type="password" required placeholder="Enter password"
               class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-brand-red" />
@@ -948,21 +924,13 @@
               <i id="loginPassEyeIcon" class="fa-solid fa-eye text-sm"></i>
             </button>
           </div>
+          <p id="adminLoginError" class="hidden text-xs font-bold text-brand-red mt-1.5">Incorrect password. Try again.</p>
+          <p class="text-[11px] text-slate-400 mt-1.5">Demo password: <span class="font-bold text-slate-600">yummix123</span></p>
         </div>
 
-        <div id="adminConfirmPassField" class="hidden">
-          <label for="adminLoginPasswordConfirm" class="block text-xs font-bold text-slate-700 mb-1.5">Confirm Password</label>
-          <input id="adminLoginPasswordConfirm" type="password" placeholder="Re-enter password"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-brand-red" />
-        </div>
-
-        <p id="adminLoginError" class="hidden text-xs font-bold text-brand-red">Incorrect password. Try again.</p>
-        <p id="adminLoginSuccess" class="hidden text-xs font-bold text-emerald-600"></p>
-        <p id="adminDemoHint" class="text-[11px] text-slate-400">Demo password: <span class="font-bold text-slate-600">yummix123</span></p>
-
-        <button id="adminLoginSubmitBtn" type="submit" class="w-full bg-brand-red hover:bg-brand-redDark text-white font-bold py-3 rounded-xl brand-shadow transition-all flex items-center justify-center gap-2 text-sm">
+        <button type="submit" class="w-full bg-brand-red hover:bg-brand-redDark text-white font-bold py-3 rounded-xl brand-shadow transition-all flex items-center justify-center gap-2 text-sm">
           <i class="fa-solid fa-unlock"></i>
-          <span id="adminLoginSubmitLabel">Unlock Dashboard</span>
+          <span>Unlock Dashboard</span>
         </button>
       </form>
     </div>
@@ -970,11 +938,8 @@
 
 
   <!-- ===================================================================== -->
-  <!-- SUPABASE SDK & APPLICATION JAVASCRIPT                                 -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
   <!-- ===================================================================== -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="supabase-service.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
